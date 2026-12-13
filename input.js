@@ -11,10 +11,6 @@ if (/Windows/.test(navigator.userAgent) && +navigator.userAgent.match(/Chrome\/(
   document.querySelector('#warning').textContent = 'This Windows Chromium version can repeat 0–179° twice per turn.'
 
 let owner, latest, lastTime, pending, received = [], seenTwist = false
-function contact(e) {
-  return e.pointerType === 'pen' ? !!(e.buttons & 33) || e.pressure > 0 :
-    e.pointerType === 'mouse' && !!(e.buttons & 1)
-}
 function buttonText(e) {
   const names = e.pointerType === 'pen' ? ['Tip','Barrel','','','','Eraser'] :
     ['Primary','Right','Middle','Back','Forward']

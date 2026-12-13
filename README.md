@@ -1,4 +1,19 @@
-# Pen Check
+# Pen Studio and Pen Check
+
+Open [Pen Studio](paint.html) in Chrome to paint on a 4000 × 3000 document. The original [Pen Check](index.html) tester is still at the root. Both pages work locally and on static hosting with no build step.
+
+## Pen Studio
+
+Start with the round brush, try a tilted pencil, or hold the airbrush still. Set the colour, choose an active layer and use the eraser button or the pen's eraser end. Paint starts on the top of three transparent layers over white paper.
+
+- Hold Space and drag to pan. Wheel zooms at the cursor. **Fit** shows the whole picture. **100%** uses physical display pixels. Click the degree readout to reset rotation.
+- Alt + click samples the combined colour. The bracket keys adjust size. Ctrl+Z undoes. Ctrl+Shift+Z or Ctrl+Y redoes.
+- Adjust dead zone, full-pressure threshold and bend. Position and pressure smoothing are independent. The graph compares the latest 240 samples. Taper and minimum width apply to Round.
+- **Export PNG before closing or reloading.** The full-size image includes white paper. Layers and history live in memory only.
+
+See [painter verification and real-pen checklist](STUDIO-CHECKS.md). For a quick test in PowerShell, run `$env:STUDIO=1; node check.mjs 1,2.25`. The optional CORPUS, MUTATE, VISIBLE and INJECT settings below also work in painter mode. Use a fresh shell to return to tester checks.
+
+## Pen Check
 
 Open [index.html](index.html) in Chrome or serve this directory as a static site. For GitHub Pages, use the root of main. No build, packages, server or account required.
 
@@ -6,7 +21,7 @@ Hover and draw. Try all five brushes, then flip the pen to test the eraser (red 
 
 If you see mouse or constant 0.5 pressure, check the driver and Windows Ink settings. A barrel button mapped to a click may draw in the air. Zero twist alone cannot establish support. Windows Chromium before 157 may repeat 0–179° twice per turn.
 
-## Checks
+## Running checks
 
 Use Node 24 and installed Chrome. Set `CHROME` to the executable path outside the default Windows installation. Run from this directory.
 

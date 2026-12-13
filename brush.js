@@ -77,10 +77,6 @@ function begin(q,e) {
   stroke={brush:mode,mouse:e.pointerType==='mouse',color:e.buttons & 32 ? [215,50,67] : [21,44,68],saved:new Map(),prev:q}
   stroke.gap=stamp(q)
 }
-// Interpolate through the shortest angular arc, including across north.
-function turn(from,to,f) {
-  return from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*f
-}
 function extend(q) {
   if(!stroke) return
   const from=stroke.prev

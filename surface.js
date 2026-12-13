@@ -39,10 +39,3 @@ function resize([entry]) {
 const observer = new ResizeObserver(resize)
 try { observer.observe(sheet,{box:'device-pixel-content-box'}) }
 catch { observer.observe(sheet) }
-
-function point(e,r) {
-  return {cx:e.clientX-r.left,cy:e.clientY-r.top,x:(e.clientX-r.left)*sheet.width/r.width, y:(e.clientY-r.top)*sheet.height/r.height,
-    scale:sheet.width/r.width, p:e.pressure,
-    az:e.azimuthAngle ?? Math.atan2(Math.tan(e.tiltY*Math.PI/180),Math.tan(e.tiltX*Math.PI/180)),
-    alt:e.altitudeAngle ?? Math.PI/2, turn:e.twist*Math.PI/180}
-}

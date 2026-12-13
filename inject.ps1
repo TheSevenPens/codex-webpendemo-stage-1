@@ -41,7 +41,7 @@ public class TabletTest {
     GetWindowThreadProcessId(h,out p);
     var title=new StringBuilder(256);
     GetWindowText(h,title,256);
-    if(p!=pid || !title.ToString().StartsWith("Pen Check")) throw new Exception("Test window not foreground");
+    if(p!=pid || !(title.ToString().StartsWith("Pen Check") || title.ToString().StartsWith("Pen Studio"))) throw new Exception("Test window not foreground");
     var view=FindWindowEx(h,IntPtr.Zero,"Chrome_RenderWidgetHostHWND",null);
     while(view!=IntPtr.Zero && !IsWindowVisible(view)) view=FindWindowEx(h,view,"Chrome_RenderWidgetHostHWND",null);
     Rect r;

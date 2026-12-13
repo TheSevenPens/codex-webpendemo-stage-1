@@ -1,3 +1,4 @@
+import {studioTests} from './studio-tests.mjs'
 import {replay} from './corpus.mjs'
 import {spawn,execFileSync} from 'node:child_process'
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
@@ -44,7 +45,7 @@ for (const scale of (process.argv[2] || '1,1.25,1.5,1.75,2,3').split(',')) {
   try {
     const {targetId}=await send('Target.createTarget',{url:'about:blank'})
     ;({sessionId}=await send('Target.attachToTarget',{targetId,flatten:true}))
-    await send('Page.navigate',{url:pathToFileURL(resolve('index.html')).href})
+    await send('Page.navigate',{url:pathToFileURL(resolve(process.env.STUDIO?'paint.html':'index.html')).href})
     while(!await js("!!document.querySelector('#pad') && document.readyState==='complete'")) await new Promise(r=>setTimeout(r,40))
     await js(`const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))
       let trusted=false
@@ -71,6 +72,11 @@ for (const scale of (process.argv[2] || '1,1.25,1.5,1.75,2,3').split(',')) {
       console.log(await js('[document.visibilityState,document.hasFocus(),innerWidth,innerHeight,all.length,all[1],all.at(-1)]'))
       console.log('Windows',await js('[os.length,os[5],os.at(-5),Math.max(...os.map(v=>v[4])),[...new Set(os.map(v=>v[0]))]]'))
       assert(await js("os.some(v=>v[2]===225 && v[3]===30 && v[1]>0)"))
+    }
+    if(process.env.STUDIO){
+      await studioTests({js,send,pen,scale,replay})
+      console.log('PASS studio')
+      continue
     }
     await pen('mouseMoved',25,30)
     await js('frame()')

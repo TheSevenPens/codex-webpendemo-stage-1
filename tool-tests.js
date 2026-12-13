@@ -1,0 +1,50 @@
+async function toolChecks(){
+  home()
+  const pos={x:1100,y:800,az:0,alt:Math.PI/2,p:1,turn:0}
+  selectTool('air')
+  setOpacity(70)
+  setColor([0,0,0])
+  begin(pos,{pointerType:'pen',buttons:1})
+  const start=stroke.clock
+  const shade=()=>255-px(image,pos.x,pos.y)[0]
+  spray(start+100)
+  const early=shade()
+  for(let i=2;i<=6;i++)spray(start+100*i)
+  const late=shade()
+  check(late>early*2&&early>0,'T1')
+  const live=px(image,pos.x,pos.y)
+  finish()
+  present()
+  check(live.join()===px(image,pos.x,pos.y).join(),'L3')
+  setOpacity(100)
+  selectTool('pencil')
+  $('size').value=16
+  dot(600,680,[0,0,0])
+  check(inkAt(606,680)&&inkAt(600,686)&&!inkAt(612,680),'T2 upright')
+  home(1,90)
+  const [x,y]=center()
+  const vx=x+90*rect().width/sheet.width
+  tap(vx,y,1,{tiltX:80})
+  check(inkAt(2000,1425)&&!inkAt(2015,1410),'V8 T2 tilted')
+  const v=px(image,2000,1410)
+  step()
+  home(2,0,true)
+  tap(x,y-180*rect().height/sheet.height,1,{tiltX:0,tiltY:80})
+  check(px(image,2000,1410).join()===v.join(),'grain')
+  const count=past.length
+  setColor([255,0,0])
+  tap(x,y-180*rect().height/sheet.height,1,{altKey:true})
+  const picked=mapSample({clientX:rect().left+x,clientY:rect().top+y-180*rect().height/sheet.height},rect())
+  check(past.length===count&&paintColor.join()===px(image,picked.x,picked.y).slice(0,3).join(),'T3')
+  const expected=px(image,1100,800)
+  const blob=await exportPNG()
+  const bmp=await createImageBitmap(blob)
+  const test=new OffscreenCanvas(1,1).getContext('2d')
+  test.drawImage(bmp,-1100,-800)
+  check(bmp.width===4000&&bmp.height===3000&&px(test,0,0).join()===expected.join() && expected[0]<255,'T4')
+  bmp.close()
+  selectTool('round')
+  setColor([21,44,68])
+  return {early,late,export:blob.size}
+}
+toolChecks()

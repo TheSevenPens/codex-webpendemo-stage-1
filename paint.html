@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pen Studio · Untitled</title>
+<link rel="stylesheet" href="studio.css">
+<header>
+<svg width="32" height="32" viewBox="0 0 34 34" fill="none" stroke="#6eeacf" stroke-width="2"><path d="M4 30 8 13 19 9 25 15 21 26Z M4 30 13 21 M18 8 23 3 31 11 26 16Z"/><circle cx="15" cy="19" r="3"/></svg>
+<strong>Pen Studio</strong><a href="index.html" target="_blank">Pen Check ↗</a>
+<button id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="redo" title="Redo (Ctrl+Y)">↷ Redo</button>
+<button id="export">Export PNG ↓</button>
+</header>
+<main>
+<section>
+<nav>
+<button id="out" title="Zoom out">−</button><output id="zoom"></output><button id="in" title="Zoom in">+</button>
+<button id="fit">Fit</button><button id="actual">100%</button>
+<label>Rotate <input id="angle" type="range" min="-180" max="180" value="0"></label>
+<button id="reset" title="Reset rotation">0°</button>
+<button id="flip" aria-pressed="false">⇆ Flip</button>
+</nav>
+<div id="pad"><canvas id="ink"></canvas><div id="cursor" hidden></div></div>
+<footer><b>4000 × 3000 px</b><span id="status">Space + drag to pan · Wheel to zoom · Alt + click to sample · [ ] size</span></footer>
+</section>
+<aside><div class="tools">
+<button data-tool="round"><svg viewBox="0 0 48 22"><path d="M3 17Q10 16 20 8T44 6Q47 17 33 13T3 17" fill="currentColor"/></svg>Round</button>
+<button data-tool="air"><svg viewBox="0 0 48 22"><defs><radialGradient id="mist"><stop stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><ellipse cx="24" cy="11" rx="23" ry="11" fill="url(#mist)"/></svg>Airbrush</button>
+<button data-tool="pencil"><svg viewBox="0 0 48 22"><path d="M3 18 31 4 12 17 40 5 23 16 45 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Pencil</button>
+</div>
+<div class="colorRow"><label><input id="color" type="color"> Colour</label><button id="erase" aria-pressed="false">Eraser</button></div><label>Size <input id="size" type="range" min="1" max="160" value="32"><output>32 px</output></label>
+<details open><summary>Pressure &amp; smoothing</summary>
+<svg class="chart" preserveAspectRatio="none" viewBox="0 0 200 76" aria-label="Pressure curve">
+<path d="M0 74L200 2M0 38H200M100 0V76" stroke="#c9d9e2" stroke-dasharray="4 3"/>
+<polyline id="response" stroke="#008574" stroke-width="2.5"/></svg>
+<div id="settings"></div>
+<div class="legend"><span>Raw</span><span>Smoothed</span><span>Curved</span></div>
+<svg class="chart" preserveAspectRatio="none" viewBox="0 0 240 72" aria-label="Latest 240 pressure samples">
+<path d="M0 36H240" stroke="#d4dee5" stroke-dasharray="3 3"/>
+<polyline id="series0" stroke="#d57c34" stroke-width="3.5"/>
+<polyline id="series1" stroke="#646ad7" stroke-width="2.5"/>
+<polyline id="series2" stroke="#008574" stroke-width="1.5"/></svg>
+</details>
+<div class="row"><h2>Layers</h2><button id="add" title="Add layer">+ Add</button><button id="delete">Delete</button></div>
+<label>Opacity <input id="opacity" type="range" min="0" max="100"><output id="opacityVal"></output></label>
+<div id="layers"></div></aside>
+</main>
+<script src="pen.js"></script>
+<script src="view.js"></script>
+<script src="paint.js"></script>
+<script src="layers.js"></script>
+<script src="pressure.js"></script>
+<script src="tools.js"></script>
+</html>
