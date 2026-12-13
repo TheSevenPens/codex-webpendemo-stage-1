@@ -14,6 +14,7 @@ for (const scale of (process.argv[2] || '1,1.25,1.5,1.75,2,3').split(',')) {
     ['--remote-debugging-pipe','--user-data-dir='+profile,'--no-first-run','--no-default-browser-check',
      '--force-device-scale-factor='+scale,'--window-size=1200,860',process.env.VISIBLE ? '--new-window' : '--headless','about:blank'],
     {stdio:['ignore','ignore','inherit','pipe','pipe']})
+  const errors=[]
   const waiting = new Map()
   let sequence=0, buffer='', sessionId
   chrome.stdio[4].setEncoding('utf8').on('data',part=>{
@@ -21,6 +22,8 @@ for (const scale of (process.argv[2] || '1,1.25,1.5,1.75,2,3').split(',')) {
     buffer=chunks.pop()
     for(const chunk of chunks){
       const msg=JSON.parse(chunk)
+      if(msg.method==='Runtime.exceptionThrown')errors.push(msg.params.exceptionDetails.exception?.description)
+      if(msg.method==='Network.loadingFailed' && ['Script','Stylesheet'].includes(msg.params.type))errors.push(msg.params.errorText)
       waiting.get(msg.id)?.(msg)
       waiting.delete(msg.id)
     }
@@ -45,7 +48,13 @@ for (const scale of (process.argv[2] || '1,1.25,1.5,1.75,2,3').split(',')) {
   try {
     const {targetId}=await send('Target.createTarget',{url:'about:blank'})
     ;({sessionId}=await send('Target.attachToTarget',{targetId,flatten:true}))
-    await send('Page.navigate',{url:pathToFileURL(resolve(process.env.STUDIO?'paint.html':'index.html')).href})
+    const file=process.env.STUDIO?'paint.html':'index.html'
+    const url=process.env.LIVE?'http://127.0.0.1:5500/'+file:pathToFileURL(resolve(file)).href
+    const html=readFileSync(file,'utf8')
+    assert(/<html[^>]*>\s*<head>[\s\S]*<\/head>\s*<body>[\s\S]*<\/body>\s*<\/html>/i.test(html),'explicit document tags')
+    await send('Runtime.enable')
+    await send('Network.enable')
+    await send('Page.navigate',{url})
     while(!await js("!!document.querySelector('#pad') && document.readyState==='complete'")) await new Promise(r=>setTimeout(r,40))
     await js(`const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))
       let trusted=false
@@ -75,6 +84,7 @@ for (const scale of (process.argv[2] || '1,1.25,1.5,1.75,2,3').split(',')) {
     }
     if(process.env.STUDIO){
       await studioTests({js,send,pen,scale,replay})
+      assert.deepEqual(errors,[])
       console.log('PASS studio')
       continue
     }

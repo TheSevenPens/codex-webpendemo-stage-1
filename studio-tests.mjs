@@ -2,6 +2,7 @@ import {writeFileSync,readFileSync} from 'node:fs'
 export async function studioTests({js,send,pen,scale,replay}){
   if(process.env.SNAP)writeFileSync(process.env.SNAP,Buffer.from((await send('Page.captureScreenshot')).data,'base64'))
   await js(`
+    check($('layers').children.length===3 && $('zoom').textContent && $('editor').hidden && !$('series0'),'painter startup')
     const near=(a,b)=>Math.abs(a-b)<1e-6
     const mark=(x,y,c)=>{image.fillStyle=c;image.fillRect(x,y,10,10)}
     const px=(g,x,y)=>Array.from(g.getImageData(Math.floor(x),Math.floor(y),1,1).data)
@@ -98,8 +99,32 @@ export async function studioTests({js,send,pen,scale,replay}){
   }
   console.log('tools',await js(readFileSync('tool-tests.js','utf8')))
   await js(readFileSync('studio-bench.js','utf8'))
-  if(process.env.VISIBLE&&!process.env.INJECT)for(const brush of ['round','pencil','air']){
-    console.log(brush,await js("selectTool('"+brush+"');sweeps()"))
+  if(process.env.VISIBLE&&!process.env.INJECT){
+    for(const brush of ['round','pencil','air']){
+      console.log(brush,await js("selectTool('"+brush+"');sweeps()"))
+    }
+    console.log('round without thumbnails',await js("selectTool('round');thumbnailsEnabled=false;sweeps()"))
+    await js("thumbnailsEnabled=true;selectTool('round')")
   }
+  await js(readFileSync('workspace-tests.js','utf8'))
+  const dragControl=async(selector,delta,pointerType='pen')=>{
+    const [x,y]=await js("(()=>{const el=document.querySelector('"+selector+"');el.scrollIntoView({block:'nearest'});const b=el.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()")
+    for(const [type,dx,dy,buttons] of [['mousePressed',0,0,1],['mouseMoved',...delta,1],['mouseReleased',...delta,0]]){
+      await send('Input.dispatchMouseEvent',{type,x:x+dx,y:y+dy,button:'left',buttons,clickCount:1,pointerType,force:buttons*.6})
+    }
+    await js('frame()')
+  }
+  const width=await js("openEditorTest()")
+  await dragControl('#low',[width*.1,0])
+  await dragControl('#high',[-width*.2,0],'mouse')
+  if(process.env.EDITOR_SNAP)writeFileSync(process.env.EDITOR_SNAP,Buffer.from((await send('Page.captureScreenshot')).data,'base64'))
+  await js('verifyCurve()')
+  await dragControl('#low',[width*1.2,0])
+  await js('check(settings.low===79,"clamp");$("resetCurve").click();editBrush(false);home();frame()')
+  await js("const movedLayer=layers.at(-1);const oldCount=past.length")
+  await dragControl('#layers .grip',[0,60])
+  await js("check(layers.at(-2)===movedLayer && past.length===oldCount+1,'drag layer');step();check(layers.at(-1)===movedLayer,'undo reorder')")
+  await js('workspaceChecks()')
+  if(scale==='1')console.log('JPEG tiles',await js('fullImport()'))
   if(process.env.MUTATE)console.log('Faults',await js(readFileSync('studio-faults.js','utf8')))
 }

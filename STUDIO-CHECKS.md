@@ -2,6 +2,23 @@
 
 [Pen Studio](paint.html) is the Part 2 continuation of [Pen Check](index.html), a small browser painter with a fixed 4000 × 3000 document. All, Draw and Paint checks apply. The original tester and its [stage 1 results](CHECKS.md) remain separate. The two apps share contact, position and angle helpers. The painter extends the round-brush rasterizer and tile model with transparent layers, document coordinates and history.
 
+## Workspace follow-up for [#78](https://github.com/TheSevenPens/devnotes/issues/78) and [#79](https://github.com/TheSevenPens/devnotes/issues/79)
+
+The seven-scale run passed with the workspace changes, 16 negative controls per scale and the 1× corpus workload. The workflow imports a sketch, lowers opacity, locks it, draws above it, reorders layers, hides the sketch and decodes a transparent PNG. Tests cover 20% crossing opacity, 36% on a second stroke, independent duplicate edits, alpha lock, thumbnails, dedicated and temporary erasing, and undo. A separate 4000 × 3000 JPEG used 2,961 tiles (46.3 MiB of tile payload) and undid in one step within the history budget.
+
+Use `$env:LIVE=1` with the server running at http://127.0.0.1:5500/ to repeat the browser run over HTTP. Pen Studio passed at 225% and Pen Check at 100%. The pressure test used two panel widths, dragged the endpoints by pen and mouse to 10% and 80%, and checked painted diameters of 0, 16 and 32 pixels at 5%, 45% and 80% input. The editor uses the same rasterizer on private tiles. See the README for recording credit.
+
+Visible Chrome at 225% recorded the following p95 synchronous work for three moves per frame. All eight sweeps had zero frame intervals over 25 ms. Thumbnails update after commit. The sweep excludes the deferred thumbnail work and is not a measure of pen-to-screen latency.
+
+| Brush | Fit (ms) | 200% (ms) |
+| --- | ---: | ---: |
+| Round | 4.2 | 2.9 |
+| Round with thumbnails disabled | 3.5 | 3.9 |
+| Pencil | 4.1 | 3.1 |
+| Airbrush | 6.0 | 2.3 |
+
+The original #75 results below describe the earlier build. The live pressure history now belongs to Pen Check. The painter adds stroke opacity and an undoable layer clear. Hardware eraser switching still needs verification with a tablet.
+
 ## Reproduce
 
 From this folder, use a fresh PowerShell session with Node 24 and Chrome installed. No dependencies. The runner opens a temporary profile per real Chrome scale. Set CHROME for a different executable. Use the local checkout of [Stroke Corpus](https://github.com/TheSevenPens/StrokeCorpus) described in the README, or omit CORPUS to skip those specific checks.
@@ -63,7 +80,7 @@ Windows Chrome 159 passed the seven-scale run, including all 16 negative control
 
 ## Recorded input and memory
 
-At 1×, studio-corpus.js used 130 strokes from 17 recordings (48,565 rows with associated hover lists). Each produced a history entry with position and pressure smoothing at 72% and 63%. The driver paths are placed and fit to a 300-pixel span, pressure rounded to the Windows grid, and contact membership comes from the file. Host arrival times are retained in milliseconds. Playback is accelerated, air lists delimit strokes, and round smoothing ignores elapsed time. This is a brush test, separate from the DOM tests. TheSevenPens, Stroke Corpus, CC BY 4.0. No recordings distributed.
+At 1×, studio-corpus.js used 130 strokes from 17 recordings (48,565 rows with associated hover lists). Each produced a history entry with position and pressure smoothing at 72% and 63%. The driver paths are placed and fit to a 300-pixel span, pressure rounded to the Windows grid, and contact membership comes from the file. Host arrival times are retained in milliseconds. Playback is accelerated, air lists delimit strokes, and round smoothing ignores elapsed time. This is a brush test, separate from the DOM tests. TheSevenPens, Stroke Corpus, CC BY 4.0. Only the preview pressure samples described in the README are bundled.
 
 A second workload repeated the first 50 strokes four times across three layers with different offsets and opacity changes. Compared every stored tile byte, visibility, order and opacity after 50 undos and 50 redos. A 60 px mark cost 49,152 history bytes. Default budget 192 MiB or 1,000 entries, whichever binds first. The stage 5 workload fit without eviction. The final stress test temporarily used 12 MiB to force eviction. History including test setup after each set held 68, 119, 166 and 157 entries, with 64 total evictions and 12,468,480 accounted bytes at the end. These are payload estimates, excluding JS object and GPU memory. Large edits can evict more history. No fixed undo depth is guaranteed for arbitrary paintings.
 

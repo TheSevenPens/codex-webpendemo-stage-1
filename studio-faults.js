@@ -42,7 +42,7 @@
     return pass
   })
   const pos={x:1240,y:1080,az:0,alt:Math.PI/2,p:1,turn:0}
-  active=layers[2]
+  structure(true)
   dot(pos.x,pos.y,[255,0,0])
   setOpacity(50)
   const key=keyAt(1216,1024)

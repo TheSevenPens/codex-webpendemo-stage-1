@@ -1,53 +1,85 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pen Studio · Untitled</title>
 <link rel="stylesheet" href="studio.css">
+</head>
+<body>
 <header>
 <svg width="32" height="32" viewBox="0 0 34 34" fill="none" stroke="#6eeacf" stroke-width="2"><path d="M4 30 8 13 19 9 25 15 21 26Z M4 30 13 21 M18 8 23 3 31 11 26 16Z"/><circle cx="15" cy="19" r="3"/></svg>
 <strong>Pen Studio</strong><a href="index.html" target="_blank">Pen Check ↗</a>
 <button id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="redo" title="Redo (Ctrl+Y)">↷ Redo</button>
-<button id="export">Export PNG ↓</button>
+<input id="file" type="file" accept="image/png,image/jpeg" hidden><button id="import">Import image</button>
+<button id="export" popovertarget="saveMenu">Export PNG ↓</button>
+<div id="saveMenu" popover>
+<h2>Export · 4000 × 3000</h2>
+<button id="whitePNG">White paper</button><button id="alphaPNG">Transparent</button>
+<p>PNG saves a flat image. Layers and history are lost when you close this tab.</p>
+</div>
 </header>
 <main>
 <section>
-<nav>
-<button id="out" title="Zoom out">−</button><output id="zoom"></output><button id="in" title="Zoom in">+</button>
+<nav aria-label="View">
+<button id="out" title="Zoom out">−</button><button id="zoom" popovertarget="zooms" title="Zoom presets"></button><button id="in" title="Zoom in">+</button>
+<div id="zooms" popover></div>
 <button id="fit">Fit</button><button id="actual">100%</button>
 <label>Rotate <input id="angle" type="range" min="-180" max="180" value="0"></label>
 <button id="reset" title="Reset rotation">0°</button>
-<button id="flip" aria-pressed="false">⇆ Flip</button>
+<button id="flip" aria-pressed="false" title="Flip horizontally">⇆ Flip</button>
+<button id="vertical" aria-pressed="false" title="Flip vertically">⇅</button>
+<button id="grid" aria-pressed="false" title="Show pixel grid at 800% or more">Grid</button>
+<button id="focus" title="Hide controls (Tab)">⛶ Canvas</button>
 </nav>
-<div id="pad"><canvas id="ink"></canvas><div id="cursor" hidden></div></div>
-<footer><b>4000 × 3000 px</b><span id="status">Space + drag to pan · Wheel to zoom · Alt + click to sample · [ ] size</span></footer>
+<div id="pad" tabindex="-1"><canvas id="ink"></canvas><div id="cursor" hidden></div></div>
+<footer><b>4000 × 3000 px</b><span id="status"></span></footer>
 </section>
-<aside><div class="tools">
+<aside>
+<div class="row"><h2 id="current">Round</h2><button id="editBrush" aria-expanded="false" aria-controls="editor">Brush settings</button></div>
+<div class="tools">
 <button data-tool="round"><svg viewBox="0 0 48 22"><path d="M3 17Q10 16 20 8T44 6Q47 17 33 13T3 17" fill="currentColor"/></svg>Round</button>
 <button data-tool="air"><svg viewBox="0 0 48 22"><defs><radialGradient id="mist"><stop stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><ellipse cx="24" cy="11" rx="23" ry="11" fill="url(#mist)"/></svg>Airbrush</button>
 <button data-tool="pencil"><svg viewBox="0 0 48 22"><path d="M3 18 31 4 12 17 40 5 23 16 45 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Pencil</button>
-</div>
-<div class="colorRow"><label><input id="color" type="color"> Colour</label><button id="erase" aria-pressed="false">Eraser</button></div><label>Size <input id="size" type="range" min="1" max="160" value="32"><output>32 px</output></label>
-<details open><summary>Pressure &amp; smoothing</summary>
-<svg class="chart" preserveAspectRatio="none" viewBox="0 0 200 76" aria-label="Pressure curve">
-<path d="M0 74L200 2M0 38H200M100 0V76" stroke="#c9d9e2" stroke-dasharray="4 3"/>
-<polyline id="response" stroke="#008574" stroke-width="2.5"/></svg>
-<div id="settings"></div>
-<div class="legend"><span>Raw</span><span>Smoothed</span><span>Curved</span></div>
-<svg class="chart" preserveAspectRatio="none" viewBox="0 0 240 72" aria-label="Latest 240 pressure samples">
-<path d="M0 36H240" stroke="#d4dee5" stroke-dasharray="3 3"/>
-<polyline id="series0" stroke="#d57c34" stroke-width="3.5"/>
-<polyline id="series1" stroke="#646ad7" stroke-width="2.5"/>
-<polyline id="series2" stroke="#008574" stroke-width="1.5"/></svg>
-</details>
-<div class="row"><h2>Layers</h2><button id="add" title="Add layer">+ Add</button><button id="delete">Delete</button></div>
+<button data-tool="eraser" title="Dedicated eraser (E)"><svg viewBox="0 0 48 22"><path d="M11 14 24 1 36 11 27 20H18Z M18 7 30 17M12 20H40" fill="none" stroke="currentColor" stroke-width="2"/></svg>Eraser</button></div>
+
+<label>Size <input id="size" type="range" min="1" max="160" value="32"><output>32 px</output></label>
+<label>Opacity <input id="strength" type="range" min="0" max="100" value="100"><output>100%</output></label>
+<div class="row"><button id="erase" aria-pressed="false" title="Keep the brush tip and remove paint">Erase with brush</button><button id="previous" title="Return to previous brush (B)">Previous</button></div>
+<hr>
+<div class="row"><label class="colors"><input id="color" type="color" aria-label="Foreground"><input id="back" type="color" value="#ffffff" aria-label="Background"></label><button id="swap" title="Swap colours (X)">⇄</button><input type="text" id="hex" aria-label="Hex colour" maxlength="7"><button id="defaults" title="Black and white (D)">◩</button></div>
+<div id="recent" aria-label="Recent colours"></div>
+<hr>
+<div class="row"><h2>Layers</h2><button id="add" title="Add layer">+ Add</button><button id="duplicate">Duplicate</button></div>
 <label>Opacity <input id="opacity" type="range" min="0" max="100"><output id="opacityVal"></output></label>
-<div id="layers"></div></aside>
+<div id="layers"></div>
+<div class="row actions"><button id="alphaLock" aria-pressed="false" title="Paint only where pixels already exist">Lock alpha</button><button id="clear">Clear</button><button id="delete">Delete</button></div>
+<details id="navigatorPanel"><summary>Navigator</summary><canvas id="map" width="400" height="300"></canvas></details>
+<details><summary>Shortcuts</summary><p>Click an underlined value to type a number. Space + drag or middle drag to pan. Wheel to zoom. Shift + drag to resize the brush. Alt + click to sample colour. B for previous paint brush, E for eraser, [ ] for size. X swaps colours, D resets them. Tab from canvas hides controls. Double-click a layer name to rename, drag the grip to reorder.</p></details>
+</aside>
 </main>
+<button id="restore" hidden>Show controls · Tab</button>
+<div id="notice" role="status" hidden></div>
+<div id="editor" hidden role="region" aria-label="Brush settings">
+<div class="row"><h2 id="brushTitle"></h2><button id="closeEditor" aria-label="Close brush settings">✕</button></div>
+<canvas id="preview" width="560" height="120" aria-label="Brush stroke preview"></canvas>
+<div class="row"><h3>Pressure curve</h3><button id="resetCurve">Reset curve</button></div>
+<div id="plot">
+<svg viewBox="0 0 100 100" aria-label="Input pressure left to right, output bottom to top">
+<path d="M0 100L100 0" stroke="#b1c2ce" stroke-width=".6" stroke-dasharray="2 2"/>
+<polyline id="response" stroke="#008574" stroke-width="1.2" fill="none"/></svg>
+<button id="low" role="slider" aria-label="Pressure dead zone"></button>
+<button id="high" role="slider" aria-label="Full pressure threshold"></button>
+</div>
+<div class="row endpoints"><span id="lowVal"></span><span id="highVal"></span></div>
+<div id="settings"></div>
+</div>
 <script src="pen.js"></script>
 <script src="view.js"></script>
 <script src="paint.js"></script>
 <script src="layers.js"></script>
 <script src="pressure.js"></script>
+<script src="files.js"></script>
 <script src="tools.js"></script>
+</body>
 </html>
