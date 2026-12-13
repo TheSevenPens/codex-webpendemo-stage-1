@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pen Check · Drawing tablet tester</title>
+<link rel="stylesheet" href="style.css">
+<header>
+<svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#66ebce" stroke-width="2" stroke-linejoin="round">
+<path d="M4 30 8 13 19 9 25 15 21 26Z M4 30 13 21 M18 8 23 3 31 11 26 16Z"/><circle cx="15" cy="19" r="3"/></svg>
+<strong>Pen Check</strong><span>Drawing tablet tester</span>
+<div id="status">Waiting for input</div>
+</header>
+<main>
+<section>
+<nav aria-label="Brush">
+<button data-mode="width"><svg viewBox="0 0 24 24"><path d="M2 18Q9 15 14 6C19 -1 27 9 18 13Q9 17 2 18"/></svg>Width</button>
+<button data-mode="opacity"><svg viewBox="0 0 24 24"><defs><linearGradient id="fade"><stop stop-color="currentColor" stop-opacity=".1"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#fade)"/></svg>Opacity</button>
+<button data-mode="direction"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-42 12 12)"/></svg>Tilt direction</button>
+<button data-mode="amount"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="17" rx="11" ry="3"/><path d="M12 13 20 2" stroke="currentColor" stroke-width="3"/></svg>Tilt amount</button>
+<button data-mode="twist"><svg viewBox="0 0 24 24"><path d="M20 10A8 8 0 1 0 20 15M20 4V10H14" fill="none" stroke="currentColor" stroke-width="2.3"/></svg>Twist</button>
+<button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6H21M9 6V3H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17"/></svg>Clear</button>
+</nav>
+<div id="pad"><canvas id="ink"></canvas><div id="welcome">
+<svg width="108" height="54" viewBox="0 0 108 54" fill="none" stroke-linecap="round">
+<path d="M4 43C18 42 64 -6 47 9S9 65 40 43 91 3 69 30 75 45 94 32" stroke="#4bb7a5" stroke-width="3"/>
+<circle cx="96" cy="31" r="7" stroke="#008573"/></svg>
+<b>Draw here to test your pen</b>
+<span>Hover or draw to see live input</span></div>
+<div id="guide" hidden></div></div>
+<footer id="hint"></footer>
+</section>
+<aside>
+<div class="title"><h2>Pressure</h2><output id="level">—</output></div>
+<svg class="plot" viewBox="0 0 260 110" role="img" aria-label="Recent pressure from zero to one">
+<defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#23bea0" stop-opacity=".35"/><stop offset="1" stop-color="#23bea0" stop-opacity=".02"/></linearGradient></defs>
+<path d="M28 10H257 M28 55H257 M28 100H257" stroke="#d7e1e8" stroke-dasharray="4 3"/>
+<text x="1" y="14">1.0</text><text x="1" y="59">0.5</text><text x="1" y="104">0.0</text>
+<path id="fill" fill="url(#wash)"/><path id="trace" fill="none" stroke="#008573" stroke-linejoin="round" stroke-width="1.8"/>
+</svg>
+<p class="legend">Last 4 seconds of input · Holds when idle</p>
+<h2>Live input</h2>
+<dl id="data"></dl>
+<p id="rotation">Most pens don’t report barrel rotation.</p>
+<p>Left mouse and pen draw. Touch is read only. Eraser contact draws red.</p>
+<p>Position is in window CSS pixels. Decimals can come from display scaling. Browser and page workload affect samples/s.</p>
+
+<p id="warning"></p>
+</aside>
+</main>
+<script src="surface.js"></script>
+<script src="brush.js"></script>
+<script src="input.js"></script>
+</html>
